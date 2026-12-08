@@ -4,7 +4,7 @@ import com.kalman.model.MultivariateFilterState;
 import com.kalman.model.MultivariateInitRequest;
 import com.kalman.model.MultivariateMeasurementRequest;
 import com.kalman.model.MultivariateStepResult;
-import org.ejml.simple.SimpleMatrix;
+import com.simon_busk_larsen.matrix.Matrix;
 import org.springframework.stereotype.Component;
 import org.springframework.web.context.annotation.SessionScope;
 
@@ -32,7 +32,7 @@ public class MultivariateKalmanService {
 
     public MultivariateStepResult step(MultivariateMeasurementRequest request, String id) {
         requireInitialised(id);
-        SimpleMatrix measurement = request.getMeasurement();
+        Matrix measurement = request.getMeasurement();
         MultivariateKalmanFilter filter = filters.get(id);
         filter.update(measurement);
 

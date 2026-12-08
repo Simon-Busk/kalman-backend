@@ -1,7 +1,7 @@
 package com.kalman.service;
 
 import com.kalman.service.exceptions.InvalidMeasurementException;
-import org.ejml.simple.SimpleMatrix;
+import com.simon_busk_larsen.matrix.Matrix;
 import lombok.Getter;
 
 /**
@@ -20,24 +20,24 @@ import lombok.Getter;
  *    P  = (I − K*H) · P⁻ * (I-K*H)^T + K*R*K^T             (reduce uncertainty)
  */
 public class MultivariateKalmanFilter {
-    private final SimpleMatrix Q; // Process uncertainty n_x*n_x
-    private final SimpleMatrix R; // Measurement uncertainty n_z*n_z
-    private final SimpleMatrix F; //State transition matrix. n_x*n_x
-    private final SimpleMatrix H; //Observation model (difference between measurement and wanted state) n_z*n_x
+    private final Matrix Q; // Process uncertainty n_x*n_x
+    private final Matrix R; // Measurement uncertainty n_z*n_z
+    private final Matrix F; //State transition matrix. n_x*n_x
+    private final Matrix H; //Observation model (difference between measurement and wanted state) n_z*n_x
 
-    private SimpleMatrix x; // State estimate n_x*1
-    private SimpleMatrix P; // Uncertainty for estimate  n_x*n_x
-    private SimpleMatrix z; //Latest measurement (n_z*1).
+    private Matrix x; // State estimate n_x*1
+    private Matrix P; // Uncertainty for estimate  n_x*n_x
+    private Matrix z; //Latest measurement (n_z*1).
 
     @Getter
     private int step = 0;
 
-    public MultivariateKalmanFilter(SimpleMatrix initialEstimate,
-                                    SimpleMatrix initialUncertainty,
-                                    SimpleMatrix processNoise,
-                                    SimpleMatrix measurementNoise,
-                                    SimpleMatrix stateTransition,
-                                    SimpleMatrix observation) {
+    public MultivariateKalmanFilter(Matrix initialEstimate,
+                                    Matrix initialUncertainty,
+                                    Matrix processNoise,
+                                    Matrix measurementNoise,
+                                    Matrix stateTransition,
+                                    Matrix observation) {
         this.x = initialEstimate;
         this.P = initialUncertainty;
         this.Q = processNoise;
@@ -46,7 +46,7 @@ public class MultivariateKalmanFilter {
         this.H = observation;
     }
 
-    public void update(SimpleMatrix measurement) {
+    public void update(Matrix measurement) {
         if (measurement.getNumRows() != H.getNumRows()) {
             String errorMessage = "Number of data points in the measurement doesn't fit the filter.";
             errorMessage += "\nDatapoints in filters observation model: " + H.getNumRows();
@@ -56,8 +56,8 @@ public class MultivariateKalmanFilter {
         z = measurement;
 
         // Prediction (First measurement is measurement of the initial estimate)
-        SimpleMatrix pPred;
-        SimpleMatrix xPred;
+        Matrix pPred;
+        Matrix xPred;
         if (step > 0) {
             pPred = (F.mult(P).mult(F.transpose())).plus(Q);
             xPred = F.mult(x);
@@ -68,39 +68,31 @@ public class MultivariateKalmanFilter {
 
         // Update
         //Kalman gain
-        SimpleMatrix S = H.mult(pPred).mult(H.transpose()).plus(R);
-        SimpleMatrix k = pPred.mult(H.transpose()).mult(S.invert());
+        Matrix S = H.mult(pPred).mult(H.transpose()).plus(R);
+        Matrix k = pPred.mult(H.transpose()).mult(S.inverse());
         // New state estimate
         x = xPred.plus(k.mult(measurement.minus(H.mult(xPred))));
         // New covariance matrix
-        SimpleMatrix IK = SimpleMatrix.identity(P.getNumRows()).minus(k.mult(H));
+        Matrix IK = new Matrix(P.getNumRows()).minus(k.mult(H));
         P = IK.mult(pPred).mult(IK.transpose()).plus(k.mult(R).mult(k.transpose()));
         // Step update
         step++;
     }
 
     public double[] getEstimate() {
-        double[] estimate = new double[x.getNumElements()];
-        for (int i = 0; i < estimate.length; i++) {
-            estimate[i] = x.get(i);
-        }
-        return estimate;
+        return x.toArray();
     }
 
     public double[][] getUncertainty() { return P.toArray2(); }
 
     // Returns the next kalman gain (independent of the measurement).
     public double[][] getKalmanGain() {
-            SimpleMatrix pPred = (F.mult(P).mult(F.transpose())).plus(Q);
-            SimpleMatrix S = H.mult(pPred).mult(H.transpose()).plus(R);
-            SimpleMatrix KGain = pPred.mult(H.transpose()).mult(S.invert());
+            Matrix pPred = (F.mult(P).mult(F.transpose())).plus(Q);
+            Matrix S = H.mult(pPred).mult(H.transpose()).plus(R);
+            Matrix KGain = pPred.mult(H.transpose()).mult(S.inverse());
         return KGain.toArray2();
     }
     public double[] getLatestMeasurement() {
-        double[] measurement = new double[z.getNumElements()];
-        for (int i = 0; i < measurement.length; i++) {
-            measurement[i] = z.get(i);
-        }
-        return measurement;
+        return z.toArray();
     }
 }

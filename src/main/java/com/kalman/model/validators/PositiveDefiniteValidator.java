@@ -1,9 +1,9 @@
 package com.kalman.model.validators;
 
+import com.simon_busk_larsen.matrix.Complex;
 import jakarta.validation.ConstraintValidator;
 import jakarta.validation.ConstraintValidatorContext;
-import org.ejml.simple.SimpleEVD;
-import org.ejml.simple.SimpleMatrix;
+import com.simon_busk_larsen.matrix.Matrix;
 
 public class PositiveDefiniteValidator implements ConstraintValidator<PositiveDefinite, double[][]> {
 
@@ -25,16 +25,16 @@ public class PositiveDefiniteValidator implements ConstraintValidator<PositiveDe
             return fail(context, "Matrix must be a square matrix.");
         }
 
-        SimpleMatrix matrixRep = new SimpleMatrix(matrix);
+        Matrix matrixRep = new Matrix(matrix);
         //Check symmetry
-        if (!matrixRep.isIdentical(matrixRep.transpose(), 0)) {
+        if (!matrixRep.symmetric()) {
             return fail(context, "Matrix must be symmetrical.");
         }
 
         //Check eigenvalues to guarantee positive definite
-        SimpleEVD<SimpleMatrix> eigenValues =  matrixRep.eig();
+        Complex[] eigenValues =  matrixRep.eigenvalues();
         for (int i = 0; i < matrix.length; i++) {
-            double eigenValue = eigenValues.getEigenvalue(i).getReal();
+            double eigenValue = eigenValues[i].real();
             if (semiPositive) {
                 if (eigenValue < 0) {
                     return fail(context, "Matrix must be semi positive definite but found eigenvalue less than 0, eigenvalue: " + eigenValue + ".");

@@ -1,15 +1,15 @@
 package com.kalman.model;
 
+import com.simon_busk_larsen.matrix.Matrix;
 import lombok.Data;
-import org.ejml.simple.SimpleMatrix;
 
 @Data
 public class MultivariateMeasurementRequest {
 
     private double[] measurement;
 
-    public SimpleMatrix getMeasurement() {
-        return new SimpleMatrix(measurement);
+    public Matrix getMeasurement() {
+        return new Matrix(measurement);
     }
 
 }

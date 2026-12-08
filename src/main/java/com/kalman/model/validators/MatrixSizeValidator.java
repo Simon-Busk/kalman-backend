@@ -1,20 +1,20 @@
 package com.kalman.model.validators;
 
 import com.kalman.model.MultivariateInitRequest;
+import com.simon_busk_larsen.matrix.Matrix;
 import jakarta.validation.ConstraintValidator;
 import jakarta.validation.ConstraintValidatorContext;
-import org.ejml.simple.SimpleMatrix;
 
 public class MatrixSizeValidator implements ConstraintValidator<MatrixSize, MultivariateInitRequest> {
 
     @Override
     public boolean isValid(MultivariateInitRequest request, ConstraintValidatorContext context) {
-        SimpleMatrix initialState;
-        SimpleMatrix measurementNoise;
-        SimpleMatrix processNoise;
-        SimpleMatrix stateTransition;
-        SimpleMatrix observationModel;
-        SimpleMatrix initialUncertainty;
+        Matrix initialState;
+        Matrix measurementNoise;
+        Matrix processNoise;
+        Matrix stateTransition;
+        Matrix observationModel;
+        Matrix initialUncertainty;
 
         // Try to convert arrays to SimpleMatrix.
         // If array is in wrong format catch IllegalArgumentException and throw fail message.

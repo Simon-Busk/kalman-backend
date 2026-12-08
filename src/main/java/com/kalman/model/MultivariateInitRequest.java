@@ -7,7 +7,7 @@ import com.kalman.model.validators.PositiveDefinite;
 import jakarta.validation.GroupSequence;
 import jakarta.validation.constraints.NotEmpty;
 import lombok.Data;
-import org.ejml.simple.SimpleMatrix;
+import com.simon_busk_larsen.matrix.*;
 
 @Data
 @GroupSequence({MultivariateInitRequest.class ,ExtendedCheck.class})
@@ -31,41 +31,41 @@ public class MultivariateInitRequest {
     private double [][] initialUncertainty;
 
 
-    public SimpleMatrix getInitialState() {
-        return new SimpleMatrix(initialState);
+    public Matrix getInitialState() {
+        return new Matrix(initialState);
     }
 
-    public SimpleMatrix getProcessNoise() {
+    public Matrix getProcessNoise() {
         if (processNoise != null) {
-            return new SimpleMatrix(processNoise);
+            return new Matrix(processNoise);
         } else {
-            return new SimpleMatrix(initialState.length, initialState.length);
+            return new Matrix(initialState.length, initialState.length);
         }
     }
 
-    public SimpleMatrix getMeasurementNoise() {
-        return new SimpleMatrix(measurementNoise);
+    public Matrix getMeasurementNoise() {
+        return new Matrix(measurementNoise);
     }
 
-    public SimpleMatrix getStateTransition() {
+    public Matrix getStateTransition() {
         if (stateTransition != null) {
-            return new SimpleMatrix(stateTransition);
+            return new Matrix(stateTransition);
         } else {
-            return SimpleMatrix.identity(initialState.length);
+            return new Matrix(initialState.length);
         }
     }
 
-    public SimpleMatrix getObservationModel() {
+    public Matrix getObservationModel() {
         if (observationModel != null) {
-            return new SimpleMatrix(observationModel);
+            return new Matrix(observationModel);
         } else {
-            return SimpleMatrix.identity(initialState.length);
+            return new Matrix(initialState.length);
         }
     }
 
-    public SimpleMatrix getInitialUncertainty() {
+    public Matrix getInitialUncertainty() {
         if (initialUncertainty != null) {
-            return new SimpleMatrix(initialUncertainty);
+            return new Matrix(initialUncertainty);
         } else {
             return getMeasurementNoise();
         }
