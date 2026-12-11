@@ -20,13 +20,13 @@ public class KalmanSimulation {
     private double mean;
     private final Random rng = new Random();
 
-    public ArrayList<StepResult> Simulate(int number) {
+    public ArrayList<StepResult> simulate(int number) {
         ArrayList<StepResult> result = new ArrayList<>();
-        double measurement = Measurement();
+        double measurement = measurement();
         filter = new KalmanFilter(measurement, variance, 0.01, variance);
         result.add(new StepResult(filter.getStep(), measurement, filter.getEstimate(), filter.getUncertainty(), filter.getKalmanGain()));
         for (int i = 1; i <= number; i++) {
-            measurement = Measurement();
+            measurement = measurement();
             filter.update(measurement);
             result.add(new StepResult(filter.getStep(), measurement, filter.getEstimate(), filter.getUncertainty(), filter.getKalmanGain()));
         }
@@ -34,7 +34,7 @@ public class KalmanSimulation {
     }
 
     //Helper method to generate random measurements from variance and mean using Gaussian distribution.
-    private double Measurement() {
+    private double measurement() {
         return mean + Math.sqrt(variance) * rng.nextGaussian();
     }
 }

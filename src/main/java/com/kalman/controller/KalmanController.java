@@ -4,6 +4,7 @@ import com.kalman.model.*;
 import com.kalman.service.KalmanService;
 import com.kalman.service.KalmanSimulation;
 import com.kalman.service.MultivariateKalmanService;
+import com.kalman.service.MultivariateKalmanSimulation;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -128,7 +129,20 @@ public class KalmanController {
         KalmanSimulation simulation = new KalmanSimulation();
         simulation.setMean(request.getMean());
         simulation.setVariance(request.getVariance());
-        ArrayList<StepResult> result = simulation.Simulate(request.getNumberOfMeasurements());
+        ArrayList<StepResult> result = simulation.simulate(request.getNumberOfMeasurements());
+        return ResponseEntity.ok(result);
+    }
+
+    @PostMapping("/2dsimulation")
+    public ResponseEntity<?> simulation2d(@Valid @RequestBody MultivariateSimulationRequest request) {
+        MultivariateKalmanSimulation simulation = new MultivariateKalmanSimulation();
+        simulation.setStartX(request.getStartX());
+        simulation.setStartY(request.getStartY());
+        simulation.setVarianceX(request.getVarianceX());
+        simulation.setVarianceY(request.getVarianceY());
+        simulation.setVelocityX(request.getVelocityX());
+        simulation.setVelocityY(request.getVelocityY());
+        ArrayList<MultivariateStepResult> result = simulation.simulate(request.getNumberOfMeasurements());
         return ResponseEntity.ok(result);
     }
 
